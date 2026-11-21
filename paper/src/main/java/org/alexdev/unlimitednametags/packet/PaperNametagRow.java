@@ -79,6 +79,10 @@ public interface PaperNametagRow extends UntNametagDisplay, NametagAnimationTarg
         if (owner == null) {
             return;
         }
+        if (owner.getUniqueId().equals(player.getUniqueId())
+                && !getPlugin().getNametagManager().isEffectiveShowOwnNametag(player)) {
+            return;
+        }
         // WorldGuard's unt-see-other-nametags DENY is a viewer-side policy. Guard
         // every later spawn/replay as well as the initial reconciliation, otherwise
         // a newly-created row could immediately undo the packet hide.

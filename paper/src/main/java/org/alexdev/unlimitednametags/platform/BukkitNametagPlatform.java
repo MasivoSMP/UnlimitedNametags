@@ -138,6 +138,9 @@ public final class BukkitNametagPlatform implements NametagPlatformBridge {
         }
 
         final boolean isOwnerViewer = viewerId.equals(owner);
+        if (isOwnerViewer && !plugin.getNametagManager().isEffectiveShowOwnNametag(ownerPlayer)) {
+            return "owner's own nametag is disabled";
+        }
         if (!isOwnerViewer && (!plugin.getPacketManager().knowsOwner(resolveUser(viewerId), ownerPlayer)
                 || plugin.getTrackerManager().isTrackingVetoed(viewerId, owner))) {
             return "owner spawn has not been sent to this viewer";

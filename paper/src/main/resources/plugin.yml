@@ -57,6 +57,9 @@ permissions:
     default: op
   unt.visibility.admin:
     default: op
+  unt.worldguard.bypass:
+    description: Bypass UNT WorldGuard nametag visibility flags
+    default: op
   unt.glow:
     default: op
   unt.glow.others:

@@ -52,6 +52,8 @@ import java.util.stream.Collectors;
 @Getter
 public class NameTagManager implements UntNametagManagerPaper {
 
+    public static final String WORLDGUARD_BYPASS_PERMISSION = "unt.worldguard.bypass";
+
     private static final float COMPACT_ITEM_DISPLAY_HEIGHT_BLOCKS = 0.35f;
     private static final float COMPACT_BLOCK_DISPLAY_HEIGHT_BLOCKS = 0.5f;
 
@@ -469,7 +471,7 @@ public class NameTagManager implements UntNametagManagerPaper {
     public boolean isEffectiveShowOwnNametag(@NotNull Player player) {
         final Settings s = plugin.getConfigManager().getSettings();
         final UUID playerId = player.getUniqueId();
-        if (regionHiddenOwnViewers.contains(playerId)) {
+        if (regionHiddenOwnViewers.contains(playerId) && !hasWorldGuardNametagBypass(player)) {
             return false;
         }
         final boolean wants = !hideOwnFromSelf.contains(playerId);
@@ -1434,7 +1436,7 @@ public class NameTagManager implements UntNametagManagerPaper {
     }
 
     public void showToTrackedPlayers(@NotNull Player player, @NotNull Collection<Player> tracked) {
-        showToTrackedPlayers(player, tracked, true, true);
+        showToTrackedPlayers(player, tracked, true, isEffectiveShowOwnNametag(player));
     }
 
     private void replayTrackedViewersAfterCreation(@NotNull Player player) {
@@ -1810,11 +1812,19 @@ public class NameTagManager implements UntNametagManagerPaper {
 
     public boolean isOtherNametagsHiddenForViewer(@NotNull UUID viewerId) {
         return hideNametags.contains(viewerId) || adminHiddenViewers.contains(viewerId)
-                || regionHiddenViewers.contains(viewerId);
+                || isRegionHiddenOtherNametags(viewerId);
     }
 
     public boolean isRegionHiddenOtherNametags(@NotNull UUID viewerId) {
-        return regionHiddenViewers.contains(viewerId);
+        if (!regionHiddenViewers.contains(viewerId)) {
+            return false;
+        }
+        final Player viewer = plugin.getPlayerListener().getPlayer(viewerId);
+        return viewer == null || !hasWorldGuardNametagBypass(viewer);
+    }
+
+    private boolean hasWorldGuardNametagBypass(@NotNull Player player) {
+        return player.hasPermission(WORLDGUARD_BYPASS_PERMISSION);
     }
 
     public void clearRegionHiddenViewer(@NotNull UUID viewerId) {
@@ -1833,7 +1843,7 @@ public class NameTagManager implements UntNametagManagerPaper {
         }
 
         final UUID viewerId = viewer.getUniqueId();
-        final boolean hide = regionHiddenViewers.contains(viewerId)
+        final boolean hide = isRegionHiddenOtherNametags(viewerId)
                 || adminHiddenViewers.contains(viewerId)
                 || playerPreferences.readAdminHideOthers(viewer)
                 || !playerPreferences.readSeeOthers(viewer);
