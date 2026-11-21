@@ -113,6 +113,42 @@ public interface PaperNametagRow extends UntNametagDisplay, NametagAnimationTarg
         packet().hideFromViewerSilently(player.getUniqueId());
     }
 
+    /** Applies the current visibility decision and sends packets only when it changes. */
+    default void reconcileVisibilityForPlayer(@NotNull Player viewer) {
+        final Player owner = getOwner();
+        if (owner == null || owner.getWorld() != viewer.getWorld()) {
+            return;
+        }
+
+        final boolean viewerAlreadySeeing = canPlayerSee(viewer);
+        boolean shouldBeVisible;
+        if (owner.getUniqueId().equals(viewer.getUniqueId())) {
+            shouldBeVisible = getPlugin().getNametagManager().isEffectiveShowOwnNametag(viewer);
+        } else if (getPlugin().getNametagManager().isOtherNametagsHiddenForViewer(viewer.getUniqueId())) {
+            shouldBeVisible = false;
+        } else if (getPlugin().getVanishManager().isVanished(owner)
+                && !getPlugin().getVanishManager().canSee(viewer, owner)) {
+            shouldBeVisible = false;
+        } else {
+            shouldBeVisible = fireVisibilityEvent(owner, viewer, true, viewerAlreadySeeing);
+        }
+
+        if (shouldBeVisible == viewerAlreadySeeing) {
+            return;
+        }
+        if (shouldBeVisible) {
+            packet().showToViewer(viewer.getUniqueId());
+            if (canPlayerSee(viewer)) {
+                fireLifecycleEvent(new PlayerNametagShowEvent(owner, viewer, this,
+                        !getPlugin().getServer().isPrimaryThread()));
+            }
+        } else {
+            packet().hideFromViewer(viewer.getUniqueId());
+            fireLifecycleEvent(new PlayerNametagHideEvent(owner, viewer, this,
+                    !getPlugin().getServer().isPrimaryThread()));
+        }
+    }
+
     default boolean canPlayerSee(@NotNull Player player) {
         return packet().canViewerSee(player.getUniqueId());
     }

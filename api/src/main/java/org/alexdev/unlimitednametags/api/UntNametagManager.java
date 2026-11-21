@@ -73,6 +73,14 @@ public interface UntNametagManager {
 
     void updateDisplaysForPlayer(@NotNull UUID playerId);
 
+    /**
+     * Reconciles the viewer's current nametag visibility without rebuilding nametag text.
+     * Implementations may override this with a targeted visibility-only update.
+     */
+    default void reconcileVisibilityForViewer(@NotNull UUID playerId) {
+        updateDisplaysForPlayer(playerId);
+    }
+
     void refreshDisplaysForPlayer(@NotNull UUID playerId);
 
     void unBlockForAllPlayers(@NotNull UUID playerId);

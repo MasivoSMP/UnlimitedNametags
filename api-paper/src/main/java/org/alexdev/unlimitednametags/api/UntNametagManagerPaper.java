@@ -110,6 +110,10 @@ public interface UntNametagManagerPaper extends UntNametagManager {
         updateDisplaysForPlayer(player.getUniqueId());
     }
 
+    default void reconcileVisibilityForViewer(@NotNull Player player) {
+        reconcileVisibilityForViewer(player.getUniqueId());
+    }
+
     default void refreshDisplaysForPlayer(@NotNull Player player) {
         refreshDisplaysForPlayer(player.getUniqueId());
     }

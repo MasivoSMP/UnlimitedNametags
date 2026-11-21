@@ -1747,6 +1747,41 @@ public class NameTagManager implements UntNametagManagerPaper {
         }));
     }
 
+    /**
+     * Reconciles visibility only for the rows this viewer tracks. Text, placeholders,
+     * and layout are left untouched, and rows whose visibility is unchanged send no packets.
+     */
+    public void reconcileVisibilityForViewer(@NotNull Player viewer) {
+        final Set<UUID> tracked = plugin.getTrackerManager().getTrackedPlayers(viewer.getUniqueId());
+        if (tracked == null) {
+            return;
+        }
+
+        for (UUID ownerId : tracked) {
+            final Player owner = plugin.getPlayerListener().getPlayer(ownerId);
+            if (owner == null) {
+                continue;
+            }
+            for (PaperNametagRow row : getPacketDisplays(owner)) {
+                row.reconcileVisibilityForPlayer(viewer);
+            }
+        }
+
+        if (!tracked.contains(viewer.getUniqueId())) {
+            for (PaperNametagRow row : getPacketDisplays(viewer)) {
+                row.reconcileVisibilityForPlayer(viewer);
+            }
+        }
+    }
+
+    @Override
+    public void reconcileVisibilityForViewer(@NotNull UUID viewerId) {
+        final Player viewer = plugin.getPlayerListener().getPlayer(viewerId);
+        if (viewer != null && viewer.isOnline()) {
+            reconcileVisibilityForViewer(viewer);
+        }
+    }
+
     public void refreshDisplaysForPlayer(@NotNull Player player) {
         nameTags.values().forEach(tags -> tags.forEach(display -> {
             final PaperNametagRow row = paperRow(display);
