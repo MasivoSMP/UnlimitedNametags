@@ -75,7 +75,6 @@ val publishableLibraryDescriptions = mapOf(
 
 configure(publishableLibraryModules.keys.map { project(it) }) {
     apply(plugin = "maven-publish")
-    apply(plugin = "signing")
 
     extensions.configure<JavaPluginExtension>("java") {
         withJavadocJar()
@@ -130,40 +129,5 @@ configure(publishableLibraryModules.keys.map { project(it) }) {
                 }
             }
         }
-        repositories {
-            mavenLocal()
-            val projectVersion = version.toString()
-            val centralUrl = findProperty("mavenCentralUrl") as String?
-                ?: if (projectVersion.endsWith("SNAPSHOT")) {
-                    "https://central.sonatype.com/repository/maven-snapshots/"
-                } else {
-                    "https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/"
-                }
-            val centralUsername = findProperty("mavenCentralUsername") as String?
-                ?: System.getenv("MAVEN_CENTRAL_USERNAME")
-            val centralPassword = findProperty("mavenCentralPassword") as String?
-                ?: System.getenv("MAVEN_CENTRAL_PASSWORD")
-            if (centralUsername != null && centralPassword != null) {
-                maven {
-                    name = "mavenCentral"
-                    url = uri(centralUrl)
-                    credentials {
-                        username = centralUsername
-                        password = centralPassword
-                    }
-                }
-            }
-        }
-    }
-
-    extensions.configure<SigningExtension> {
-        val signingKey = findProperty("signingKey") as String? ?: System.getenv("GPG_PRIVATE_KEY")
-        val signingPassword = findProperty("signingPassword") as String? ?: System.getenv("GPG_PASSPHRASE")
-        if (!signingKey.isNullOrBlank()) {
-            useInMemoryPgpKeys(signingKey, signingPassword)
-        } else {
-            useGpgCmd()
-        }
-        sign(extensions.getByType<PublishingExtension>().publications.getByName("maven"))
     }
 }

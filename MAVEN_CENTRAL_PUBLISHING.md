@@ -1,4 +1,6 @@
-# Maven Central (multi-module)
+# Local Maven installation (multi-module)
+
+The MasivoSMP fork keeps Maven publications for local development. GitHub Actions does not publish snapshots or releases to Maven Central, and local installations do not require GPG signing.
 
 Artifacts (coordinates follow `group` from root `build.gradle.kts`, `version` from `gradle.properties`):
 
@@ -7,11 +9,11 @@ Artifacts (coordinates follow `group` from root `build.gradle.kts`, `version` fr
 | `common`      | `unlimitednametags-common`  | Shared config, JEXL, animations, platform bridges (optional) |
 | `api`         | `unlimitednametags-api`     | UUID + Adventure service interfaces (no Paper) |
 | `api-paper`   | `unlimitednametags-api-paper` | Paper/`Player` API: `UNTPaperAPI`, `Formatter`, `*Paper` defaults |
-| `paper`       | `unlimitednametags`         | Server plugin (fat jar not on Central; publish thin `jar` only if needed) |
+| `paper`       | —                           | Server plugin packaged separately as a shaded JAR |
 
-## Publishing with `maven-publish`
+## Installing with `maven-publish`
 
-Apply `maven-publish` to **`common`**, **`api`**, and **`api-paper`** (`java-library` + `sourcesJar` + `javadocJar` as needed). The **`paper`** module is usually installed locally or uploaded as a release asset; the **shadow** JAR is produced by `:paper:shadowJar` into `target/UnlimitedNametags.jar`.
+The build applies `maven-publish` to **`common`**, **`api`**, and **`api-paper`**. To build the server plugin, run `./gradlew :paper:build`. The `:paper:shadowJar` task writes the deployable JAR to `target/UnlimitedNametags.jar`.
 
 Example install:
 
